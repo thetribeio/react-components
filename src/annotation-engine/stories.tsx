@@ -389,6 +389,11 @@ const useEngineStateMachine = (
                 case 'mouse_down_on_existing_point_event':
                     [state.current.dragPoint] = event.pointIds;
                     break;
+                case 'mouse_move_on_existing_point_event':
+                    if (state.current.dragPoint !== undefined) {
+                        operations.movePoint(state.current.dragPoint, event.at);
+                    }
+                    break;
                 case 'mouse_move_event':
                     if (state.current.dragPoint !== undefined) {
                         operations.movePoint(state.current.dragPoint, event.to);
