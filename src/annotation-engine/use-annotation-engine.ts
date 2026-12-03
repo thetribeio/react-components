@@ -187,18 +187,6 @@ const useAnnotationEngine = ({
         return matchingAnnotationsId;
     }
 
-    const detectMoveOnExistingPoints = (coordinates: Array<Coordinates>, moveOn: Coordinates): Array<PointId> => {
-        const coords = [...coordinates];
-        coords.pop();
-
-        return coords
-            .map((coordinate, idx) => ({ coordinate, idx }))
-            .filter(({ coordinate }) =>
-                areCoordinatesInsideCircle(coordinate, moveOn, EXISTING_POINT_RADIUS_DETECTION),
-            )
-            .map(({ idx }) => idx);
-    };
-
     useEffect(() => {
         annotationToEditStyleRef.current = overloadStyle(defaultStyle, styleForAnnotationToEdit)
     }, [styleForAnnotationToEdit]);
@@ -298,6 +286,22 @@ const useAnnotationEngine = ({
                 .filter(({ coordinate }) => areCoordinatesInsideCircle(coordinate, clickAt, EXISTING_POINT_RADIUS_DETECTION))
                 .map(({ idx }) => idx);
         }
+
+        // Same rule as clickedExistingPointsIds: only a geometry being created ends with a temporary
+        // point under the cursor, so the last point of an edited annotation must stay detectable.
+        const detectMoveOnExistingPoints = (coordinates: Array<Coordinates>, moveOn: Coordinates): Array<PointId> => {
+            const coords = [...coordinates];
+            if (!annotationToEdit) {
+                coords.pop();
+            }
+
+            return coords
+                .map((coordinate, idx) => ({ coordinate, idx }))
+                .filter(({ coordinate }) =>
+                    areCoordinatesInsideCircle(coordinate, moveOn, EXISTING_POINT_RADIUS_DETECTION),
+                )
+                .map(({ idx }) => idx);
+        };
 
         const handleEvent = (handler: (canvas: HTMLCanvasElement) => void) => {
             if (currentCanvasRef) {
